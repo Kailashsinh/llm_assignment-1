@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TV Display — Visitor Photo Wall</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="display-body">
+  <div id="idle" class="display-idle">
+    <div class="display-mark">VISITOR PHOTO WALL</div>
+    <h1>Ready for the next visitor.</h1>
+    <p>New uploads will appear automatically.</p>
+    <div id="queueBadge" class="queue-badge">Queue: 0</div>
+  </div>
+
+  <section id="slideshow" class="slideshow hidden">
+    <img id="slideImage" alt="Visitor photo">
+    <div class="slide-overlay">
+      <div>
+        <span class="eyebrow">WELCOME</span>
+        <h2 id="visitorName">Visitor</h2>
+      </div>
+      <div id="slideCounter" class="counter">1 / 1</div>
+    </div>
+  </section>
+
+  <script src="/display.js"></script>
+</body>
+</html>

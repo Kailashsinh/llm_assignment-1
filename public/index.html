@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visitor Photo Slideshow</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <span class="eyebrow">VISITOR PHOTO WALL</span>
+      <h1>Welcome to the display.</h1>
+    </div>
+    <a class="display-link" href="/display.html">Open TV Display →</a>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">VISITOR CHECK-IN</p>
+        <h2>Share your photos with the room.</h2>
+        <p class="muted">Upload a few photos and they will enter the public slideshow queue. Returning visitors can restore their previous photo history with their visitor code.</p>
+      </div>
+      <div class="privacy-note">
+        <strong>Privacy first</strong>
+        <span>Only upload photos you have permission to display publicly.</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="step">
+        <span>01</span>
+        <div><h3>New visitor</h3><p>Create a short visitor code once.</p></div>
+      </div>
+      <form id="newVisitorForm" class="form-grid">
+        <label>
+          Your name
+          <input id="name" name="name" maxlength="80" required placeholder="e.g. Kailash">
+        </label>
+        <button type="submit">Create visitor code</button>
+      </form>
+      <div id="newVisitorResult" class="result hidden"></div>
+    </section>
+
+    <section class="card">
+      <div class="step">
+        <span>02</span>
+        <div><h3>Upload photos</h3><p>Use your visitor code to add photos.</p></div>
+      </div>
+      <form id="uploadForm">
+        <div class="form-grid">
+          <label>
+            Visitor code
+            <input id="visitorCode" name="visitorCode" maxlength="8" pattern="[A-Za-z0-9]{8}" required placeholder="8-character code">
+          </label>
+          <label>
+            Photos
+            <input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+          </label>
+        </div>
+        <label class="consent">
+          <input id="consent" type="checkbox" required>
+          <span>I confirm that I have permission to display these photos publicly on the slideshow.</span>
+        </label>
+        <button type="submit">Upload & queue slideshow</button>
+      </form>
+      <div id="uploadResult" class="result hidden"></div>
+    </section>
+
+    <section class="card history">
+      <div class="step">
+        <span>03</span>
+        <div><h3>Returning visitor</h3><p>Check what is already stored under a visitor code.</p></div>
+      </div>
+      <form id="lookupForm" class="form-grid">
+        <label>
+          Visitor code
+          <input id="lookupCode" maxlength="8" required placeholder="8-character code">
+        </label>
+        <button type="submit" class="secondary">View history</button>
+      </form>
+      <div id="historyResult" class="history-result"></div>
+    </section>
+
+    <p class="footer-note">Supported: JPG, PNG, WebP · Maximum 10 MB per photo · Maximum 10 photos per upload · Slideshow queue is FIFO.</p>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
