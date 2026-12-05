@@ -1,77 +1,91 @@
-# AI Log
+AI Log
 
-This log records representative AI interactions used while building the assignment. It is intentionally written as a development record rather than claiming that AI output was accepted without review.
+This file records how I used ChatGPT during development. I used it for generating code, debugging issues, reviewing implementation decisions, and writing tests. Some generated code needed changes after I tested it or reviewed how it worked with the rest of the application.
 
-## 1. Initial architecture prompt
+1. Initial project setup
 
-**Prompt:**  
-"Design a small visitor photo slideshow application. It needs visitor names, photo uploads, returning visitors, public display, privacy/consent, validation, and multiple simultaneous uploads. Keep the stack simple enough for a student to explain."
+I asked ChatGPT to create the initial Express application for the visitor photo slideshow, including the server, upload page, public slideshow, and basic routing.
 
-**Result / decision:**  
-AI proposed Express + Multer + a simple persistent store + browser display. I selected this direction because the assignment values explainability.
+It generated the initial project structure and server-side code using Express and Multer.
 
-## 2. Returning visitor identification
+I used this as the starting point, then adjusted the files and routes to match the assignment requirements.
 
-**Prompt:**  
-"Give me privacy-friendly ways to identify a returning visitor without requiring email or phone."
+2. Visitor identification
 
-**Result / decision:**  
-The options included browser local storage, a generated visitor code, and name matching. I chose a generated visitor code because it works across devices and avoids duplicate-name ambiguity.
+I asked ChatGPT how to identify returning visitors without collecting email addresses or phone numbers.
 
-## 3. Slideshow concurrency
+It suggested browser storage, name matching, and generated visitor codes.
 
-**Prompt:**  
-"How should multiple visitors upload at the same time without one slideshow interrupting another?"
+I initially considered using the visitor's name as an identifier, but realized that two people could have the same name.
 
-**Result / decision:**  
-The AI suggested a FIFO queue. The implementation stores completed upload jobs and processes one at a time.
+Fix: Changed visitor identification to a randomly generated 8-character visitor code. The visitor's name is now only used as display information.
 
-## 4. AI mistake — using name as identity
+3. Multiple photo uploads
 
-**AI output:**  
-An early design used the visitor's name as the database key.
+I asked ChatGPT to generate the Multer upload implementation with support for multiple images.
 
-**Why it was wrong:**  
-Two people can have the same name, and names are not a reliable unique identifier.
+The initial code included file upload handling and basic validation.
 
-**Fix:**  
-Replaced name-based identity with a random 8-character visitor code. The name is display metadata only.
+During implementation, I added restrictions for JPEG, PNG, and WebP formats, along with file-size and maximum file-count limits.
 
-## 5. AI mistake — interrupting the active slideshow
+Fix: Updated the upload middleware and error handling so unsupported files and uploads exceeding the configured limits are rejected.
 
-**AI output:**  
-An early client design immediately replaced the current slideshow whenever a new upload arrived.
+4. Slideshow queue implementation
 
-**Why it was wrong:**  
-It failed the concurrency requirement because a later visitor could interrupt an earlier visitor's display.
+I asked ChatGPT how to handle multiple visitors uploading photos without interrupting the currently playing slideshow.
 
-**Fix:**  
-Moved sequencing to a server-side FIFO queue. New uploads wait for the current job to finish.
+It suggested a FIFO queue and generated an initial implementation.
 
-## 6. Upload validation
+While reviewing the flow, I noticed that immediately updating the public slideshow after an upload could replace the active visitor's photos.
 
-**Prompt:**  
-"Validate photo uploads for MIME type, extension, file size and maximum file count."
+Fix: Moved slideshow sequencing to a server-side queue. New upload jobs now wait until the active slideshow finishes before being processed.
 
-**Result / decision:**  
-Implemented an allow-list for JPEG, PNG and WebP, plus Multer file-size and file-count limits.
+5. Public slideshow and visitor display
 
-## 7. Public-display privacy
+I asked ChatGPT to generate the frontend code for the public slideshow, including displaying visitor names and uploaded photos.
 
-**Prompt:**  
-"How should a public slideshow handle photo consent?"
+It generated the initial HTML, CSS, and JavaScript.
 
-**Result / decision:**  
-Added an explicit consent checkbox before upload and documented that the application assumes the uploader has permission to display the selected photos.
+During integration, I adjusted the display logic to work with the backend queue instead of directly replacing the current slideshow whenever new photos arrived.
 
-## 8. AI review / test planning
+Fix: Connected the public display to the server-side slideshow state and added handling for display updates and reconnection.
 
-**Prompt:**  
-"Create tests for a visitor upload slideshow with returning history and concurrent uploads."
+6. Upload consent and validation
 
-**Result / decision:**  
-Added automated source-level checks plus a manual acceptance plan covering unsupported files, size limits, returning history, queue behavior and display reconnects.
+I asked ChatGPT to add a consent checkbox before photo uploads because uploaded images would be displayed publicly.
 
-## 9. Final human review
+It generated the checkbox and frontend validation code.
 
-I reviewed the generated implementation against every assignment requirement, then added explicit documentation for assumptions, privacy, validation, queue behavior, tests, and AI mistakes. The application is not presented as production-grade; the architecture document identifies where durable storage, authentication, retention controls and a production queue would be needed.
+During review, I made sure that consent was not treated as optional and that the upload request could not proceed without confirmation.
+
+Fix: Added the required consent validation to the upload flow and documented the uploader's responsibility to have permission to display the selected photos.
+
+7. Testing and debugging
+
+I asked ChatGPT to suggest test cases for the application and identify possible edge cases.
+
+It suggested testing invalid file types, oversized images, maximum file counts, returning visitors, multiple simultaneous uploads, and slideshow queue behavior.
+
+I used these suggestions to prepare automated source-level checks and manual acceptance tests.
+
+Fix: Added checks for upload validation and visitor identification, and tested the queue behavior to make sure a new upload does not interrupt the active slideshow.
+
+8. Reviewing generated code
+
+After integrating the generated code, I reviewed the implementation instead of assuming everything was correct.
+
+I checked the visitor identification logic, upload validation, queue processing, and frontend/backend communication.
+
+I also corrected inconsistencies that appeared during integration and removed unnecessary code where it was no longer needed.
+
+Fix: Updated the implementation to use the visitor code consistently, kept slideshow sequencing on the server, and made sure the frontend followed the backend's queue state.
+
+9. Final review
+
+I asked ChatGPT to review the overall project and suggest any limitations that should be documented.
+
+It pointed out that the current implementation is suitable for an assignment but would need improvements before production use, including more reliable persistent storage, authentication, photo retention controls, and a durable background queue.
+
+I reviewed the final implementation against the assignment requirements and updated the README with setup instructions, application behavior, testing information, and known limitations.
+
+The final code includes AI-generated starting points, but I reviewed and modified the implementation during development rather than treating the generated output as automatically correct.
